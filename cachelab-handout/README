@@ -1,5 +1,13 @@
 This is the handout directory for the CS:APP Cache Lab. 
 
+Local source-only checks (independent of the course autograders)
+    linux> make -j1 check
+
+This target uses a C99 compiler and Python 3.8+ (standard library only).
+It builds in a temporary directory, checks simulated cache statistics and
+matrix results, and does not assign a performance score. See ../WIKI.md
+for a Chinese walkthrough and a worked trace.
+
 ************************
 Running the autograders:
 ************************

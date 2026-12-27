@@ -31,3 +31,8 @@ clean:
 	rm -f test-trans tracegen
 	rm -f trace.all trace.f*
 	rm -f .csim_results .marker
+
+# Build and run only the source-based checks, entirely in a temporary directory.
+.PHONY: check
+check:
+	CC="$(CC)" CFLAGS="$(CFLAGS)" python3 tests/test_cachelab.py
