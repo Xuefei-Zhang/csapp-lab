@@ -61,6 +61,14 @@ class SimulatorTests(unittest.TestCase):
             "L 0,1 miss\nS 3,1 hit\nL 4,4 miss\nM 8,2 miss eviction hit\n",
         )
 
+    def test_verbose_output_preserves_counts_after_eviction(self):
+        trace = " S 2,1\n S 3,1\n M 2,1\n"
+        self.check_trace(trace, (0, 1, 0), (1, 3, 2))
+        self.check_trace(
+            trace, (0, 1, 0), (1, 3, 2),
+            "S 2,1 miss\nS 3,1 miss eviction\nM 2,1 miss eviction hit\n",
+        )
+
     def test_modify_on_a_resident_block_hits_twice(self):
         self.check_trace(
             " M 000a,2\n M A,2\n", (0, 1, 2), (3, 1, 0),

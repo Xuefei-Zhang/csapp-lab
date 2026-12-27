@@ -56,7 +56,9 @@ static int option_value(const char *arg)
     return (int)value;
 }
 
-static const char *access_block(struct cache *cache, uint64_t address)
+enum access_result { HIT, MISS, MISS_EVICTION };
+
+static enum access_result access_block(struct cache *cache, uint64_t address)
 {
     uint64_t block = address >> cache->b;
     uint64_t tag = block >> cache->s;
@@ -74,7 +76,7 @@ static const char *access_block(struct cache *cache, uint64_t address)
         if (lines[i].tag == tag) {
             lines[i].last_use = now;
             ++cache->hits;
-            return " hit";
+            return HIT;
         }
         if (lines[i].last_use < victim->last_use)
             victim = &lines[i];
@@ -84,7 +86,7 @@ static const char *access_block(struct cache *cache, uint64_t address)
     ++cache->misses;
     cache->evictions += eviction;
     *victim = (struct line){tag, now};
-    return eviction ? " miss eviction" : " miss";
+    return eviction ? MISS_EVICTION : MISS;
 }
 
 static const char *skip_space(const char *p)
@@ -112,10 +114,19 @@ static int replay_line(struct cache *cache, const char *line, int verbose)
         return 0;
 
     /* Each trace record refers to a single block. M is a load then a store. */
-    const char *first = access_block(cache, address);
-    const char *second = op == 'M' ? access_block(cache, address) : "";
+    static const char *const outcomes[] = {
+        [HIT] = "hit", [MISS] = "miss", [MISS_EVICTION] = "miss eviction"
+    };
+    int accesses = op == 'M' ? 2 : 1;
     if (verbose)
-        printf("%c %" PRIx64 ",%" PRIu64 "%s%s\n", op, address, size, first, second);
+        printf("%c %" PRIx64 ",%" PRIu64, op, address, size);
+    for (int i = 0; i < accesses; ++i) {
+        enum access_result result = access_block(cache, address);
+        if (verbose)
+            printf(" %s", outcomes[result]);
+    }
+    if (verbose)
+        putchar('\n');
     return 1;
 }
 
